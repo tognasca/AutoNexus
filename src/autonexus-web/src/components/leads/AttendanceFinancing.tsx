@@ -4,11 +4,13 @@ import { formatCurrency } from '../../utils/formatters';
 
 const terms = [12, 24, 36, 48, 60];
 
-export function AttendanceFinancing({ price, downPayment }: {
+export function AttendanceFinancing({ price, downPayment, appliedTradeCredit }: {
   price: number | null;
   downPayment: number;
+  appliedTradeCredit: number | null;
 }) {
-  const [tradeCredit, setTradeCredit] = useState('');
+  const [manualTrade, setManualTrade] = useState<{ applied: number | null; value: string } | null>(null);
+  const tradeCredit = manualTrade && manualTrade.applied === appliedTradeCredit ? manualTrade.value : String(appliedTradeCredit ?? '');
   const [rate, setRate] = useState('');
   const [months, setMonths] = useState(48);
   const trade = Number(tradeCredit);
@@ -30,7 +32,7 @@ export function AttendanceFinancing({ price, downPayment }: {
       </p>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="text-sm">Crédito da troca (R$)
-          <input type="number" step="any" inputMode="decimal" value={tradeCredit} onChange={event => setTradeCredit(event.target.value)}
+          <input type="number" step="any" inputMode="decimal" value={tradeCredit} onChange={event => setManualTrade({ applied: appliedTradeCredit, value: event.target.value })}
             className="mt-1 w-full rounded-lg bg-slate-950 p-2" />
         </label>
         <label className="text-sm">Taxa mensal (%)

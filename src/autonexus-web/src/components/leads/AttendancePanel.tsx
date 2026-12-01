@@ -7,6 +7,8 @@ import { vehicleService } from '../../services/vehicleService';
 import { VehicleStatus, type VehicleSummary } from '../../types/vehicle';
 import { getFullPhotoUrl } from '../vehicles/VehiclePhotosModal';
 import { OpenAiAssistant } from './OpenAiAssistant';
+import { TradeAppraisal } from './TradeAppraisal';
+import { tradeCreditFromDescription } from '../../utils/tradeCredit';
 import { AttendanceFinancing } from './AttendanceFinancing';
 import { AttendanceTools } from './AttendanceTools';
 import { VehicleSaleModal } from '../vehicles/VehicleSaleModal';
@@ -137,7 +139,9 @@ export function AttendancePanel({ lead, onClose, onUpdated }: {
           <label className="block text-sm">Veículo de troca e condições
             <textarea maxLength={500} value={form.tradeDescription ?? ''} onChange={e => setForm({ ...form, tradeDescription: e.target.value })} className="mt-1 w-full rounded-lg bg-slate-950 p-3" />
           </label>
-          <AttendanceFinancing price={form.offerValue ?? vehicle?.listedValue ?? null} downPayment={form.downPayment ?? 0} />
+          <TradeAppraisal description={form.tradeDescription ?? ''} onApply={tradeDescription => setForm(currentForm => ({ ...currentForm, tradeDescription }))} />
+          <AttendanceFinancing price={form.offerValue ?? vehicle?.listedValue ?? null} downPayment={form.downPayment ?? 0}
+            appliedTradeCredit={tradeCreditFromDescription(form.tradeDescription ?? '')} />
           <label className="block text-sm">Proposta válida até
             <input type="date" value={form.offerValidUntil ?? ''} onChange={e => setForm({ ...form, offerValidUntil: e.target.value || null })} className="mt-1 w-full rounded-lg bg-slate-950 p-3" />
           </label>
