@@ -42,6 +42,7 @@ public sealed class OlxLeadsController(AutoNexusDbContext db, IConfiguration con
             input.ExternalId?.Length > 152 || input.ListId.Length > 100)
             return BadRequest();
 
+        tenant.SetTenantFromValidatedPortalLink(companyId);
         var identity = string.IsNullOrWhiteSpace(input.ExternalId)
             ? Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(input))))
             : input.ExternalId.Trim();
@@ -60,10 +61,7 @@ public sealed class OlxLeadsController(AutoNexusDbContext db, IConfiguration con
         var message = (input.Message ?? "").Trim();
         if (message.Length > 1000) message = message[..1000];
         var notes = $"Anúncio OLX {input.ListId.Trim()} · {input.Source.Trim()}\n{message}";
-        var lead = new Lead(input.Name ?? "", input.Phone ?? "", input.Email, "OLX", notes, vehicleId, null)
-        {
-            TenantId = companyId
-        };
+        var lead = new Lead(input.Name ?? "", input.Phone ?? "", input.Email, "OLX", notes, vehicleId, null);
         lead.SetExternalId(externalId);
         db.Leads.Add(lead);
         await db.SaveChangesAsync(ct);
