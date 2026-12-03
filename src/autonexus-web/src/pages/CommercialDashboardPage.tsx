@@ -1,3 +1,5 @@
+import { CommercialInsights } from '../components/leads/CommercialInsights';
+import { useAuth } from '../contexts/AuthContext';
 import { useEffect, useMemo, useState } from 'react';
 import { MainLayout } from '../components/layout/MainLayout';
 import { dashboardService, type DashboardSummary } from '../services/dashboardService';
@@ -8,6 +10,7 @@ import { ArrowRight, BarChart3, Car, CheckCircle2, ExternalLink, Globe2, Loader2
 interface Props { currentView?: string; onNavigate?: (view: string) => void; }
 
 export function CommercialDashboardPage({ currentView, onNavigate }: Props) {
+  const { user } = useAuth();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [store, setStore] = useState<PublicStoreInfo | null>(null);
   const [loading, setLoading] = useState(true);
@@ -77,6 +80,7 @@ export function CommercialDashboardPage({ currentView, onNavigate }: Props) {
         </section>
       </>}
     </div>
+    {user?.profile === 1 && <CommercialInsights />}
   </MainLayout>;
 }
 
