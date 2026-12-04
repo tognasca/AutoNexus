@@ -32,7 +32,7 @@ public sealed class DailyWorkController(AutoNexusDbContext db, ITenantContext te
         var leadsQuery = db.Leads.AsNoTracking().Include(x => x.AssignedToUser)
             .Where(x => x.Status != LeadStatus.Venda && x.Status != LeadStatus.Perdido &&
                 (x.Vehicle == null || x.Vehicle.Status != VehicleStatus.Vendido));
-        if (own) leadsQuery = leadsQuery.Where(x => x.AssignedToUserId == tenant.UserId);
+        if (own) leadsQuery = leadsQuery.Where(x => x.AssignedToUserId == tenant.UserId || (x.AssignedToUserId == null && x.Source == "OLX"));
         var leads = await leadsQuery.ToListAsync(ct);
         var vehicles = await db.Vehicles.AsNoTracking().Include(x => x.Costs).Include(x => x.SoldByUser)
             .Where(x => x.Status == VehicleStatus.AVenda || x.Status == VehicleStatus.Reservado ||

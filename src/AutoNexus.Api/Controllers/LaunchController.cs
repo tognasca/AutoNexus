@@ -68,11 +68,11 @@ public sealed class LaunchController(AutoNexusDbContext db, ITenantContext tenan
             return Ok(Array.Empty<object>());
         var candidates = await db.Leads.AsNoTracking()
             .Where(x => x.Status != LeadStatus.Venda && x.Status != LeadStatus.Perdido &&
-                (x.Budget != null || x.PreferredTransmission != null || x.PreferredModels != null) &&
+                (x.VehicleId == id || (x.Budget != null || x.PreferredTransmission != null || x.PreferredModels != null) &&
                 (x.Budget == null || x.Budget >= vehicle.ListedValue) &&
-                (x.PreferredTransmission == null || x.PreferredTransmission == (int?)vehicle.Transmission))
+                (x.PreferredTransmission == null || x.PreferredTransmission == (int?)vehicle.Transmission)))
             .OrderByDescending(x => x.UpdatedAt).ToListAsync(ct);
-        var matches = candidates.Where(x => string.IsNullOrWhiteSpace(x.PreferredModels) ||
+        var matches = candidates.Where(x => x.VehicleId == id || string.IsNullOrWhiteSpace(x.PreferredModels) ||
             x.PreferredModels.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Any(term => (vehicle.Brand + " " + vehicle.Model).Contains(term, StringComparison.OrdinalIgnoreCase)))
             .Select(x => new { x.Id, x.Name, x.Phone, x.Budget, x.PreferredModels });
