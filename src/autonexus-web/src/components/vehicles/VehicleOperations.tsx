@@ -1,3 +1,4 @@
+import { FiscalLookup } from './FiscalLookup';
 import { MercadoLivrePreflight } from './MercadoLivrePreflight';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -111,5 +112,6 @@ export function VehicleOperations({ vehicle, onClose }: { vehicle: VehicleSummar
     {vehicle.status === VehicleStatus.AVenda && <div className="mt-5"><MercadoLivrePreflight /></div>}
     <VehicleCostsModal isOpen={costsOpen} vehicle={vehicle} onClose={() => setCostsOpen(false)} onCostsUpdated={() => void refreshMargin(offer).catch(() => setError('Reabra o resultado para atualizar despesas.'))} />
     {lead && <AttendancePanel key={lead.id} lead={lead} onClose={() => setLead(null)} onUpdated={setLead} />}
+    {user?.profile === 1 && vehicle.status === VehicleStatus.Vendido && <FiscalLookup vehicleId={vehicle.id} />}
   </dialog>;
 }
